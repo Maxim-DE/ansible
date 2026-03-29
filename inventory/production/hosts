@@ -1,0 +1,7 @@
+[webservers]
+server1 ansible_host=192.168.124.150 ansible_user=max ansible_ssh_pass=vfrcbv ansible_become_pass=vfrcbv
+
+[all:vars]
+ansible_ssh_private_key_file=/workspace/.ssh/id_rsa
+
+

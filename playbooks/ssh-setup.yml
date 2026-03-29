@@ -1,0 +1,41 @@
+# ssh-setup.yml
+- name: Настройка SSH-доступа на всех серверах
+  hosts: all
+
+    
+  tasks:
+    - name: Убедиться, что публичный ключ добавлен
+      ansible.posix.authorized_key:
+        user: "{{ ansible_user }}"
+        state: present
+        key: "{{ lookup('file', '/workspace/.ssh/id_rsa.pub') }}"
+        exclusive: false
+
+    - name: Добавить пользователя в группу sudo (Debian/Ubuntu)
+      ansible.builtin.user:
+        name: "{{ ansible_user }}"
+        groups: sudo
+        append: yes
+      become: yes
+
+    - name: Отключить аутентификацию по паролю
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^#?PasswordAuthentication'
+        line: 'PasswordAuthentication no'
+        backup: yes
+      become: yes        
+      notify: restart sshd
+
+    - name: Перезапустить SSH (всегда)
+      ansible.builtin.service:
+        name: sshd
+        state: restarted
+      become: yes      
+
+  handlers:
+    - name: restart sshd
+      ansible.builtin.service:
+        name: sshd
+        state: restarted
+
